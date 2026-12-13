@@ -74,7 +74,7 @@ def run_ytdlp(args, timeout):
     cmd = [YTDLP, "--no-playlist", "--no-warnings", "--socket-timeout", "20",
            "--force-ipv4", "--js-runtimes", "node",
            "--extractor-args",
-           "youtube:player_client=tv_downgraded,web_embedded,android_vr,mweb,web",
+           "youtube:player_client=mweb,web,tv_downgraded,web_embedded,android_vr",
            "--extractor-args",
            "youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416"] + args
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
@@ -94,7 +94,7 @@ def run_ytdlp(args, timeout):
 
 
 def get_info(url):
-    out = run_ytdlp(["-j", url], timeout=90)
+    out = run_ytdlp(["-j", "--ignore-no-formats-error", url], timeout=90)
     d = json.loads(out)
     thumbs = d.get("thumbnails") or []
     best_thumb = max(
