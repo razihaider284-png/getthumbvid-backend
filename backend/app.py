@@ -70,13 +70,21 @@ def validate_url(url):
     return url.strip()
 
 
-def run_ytdlp(args, timeout):
+CLIENT_SETS = [
+    "mweb",
+    "tv_downgraded",
+    "web_embedded,android_vr",
+    "web",
+    "ios,android",
+]
+
+def run_ytdlp(args, timeout, clients=None):
     cmd = [YTDLP, "--no-playlist", "--no-warnings", "--socket-timeout", "20",
-           "--force-ipv4", "--js-runtimes", "node",
-           "--extractor-args",
-           "youtube:player_client=mweb,web,tv_downgraded,web_embedded,android_vr",
-           "--extractor-args",
-           "youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416"] + args
+           "--force-ipv4", "--js-runtimes", "node"]
+    if clients:
+        cmd += ["--extractor-args", f"youtube:player_client={clients}"]
+    cmd += ["--extractor-args",
+            "youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416"] + args
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     if proc.returncode != 0:
         err = (proc.stderr or proc.stdout or "").strip().splitlines()
@@ -93,9 +101,26 @@ def run_ytdlp(args, timeout):
     return proc.stdout
 
 
+def _has_real_formats(d):
+    return any(f.get("vcodec") not in (None, "none")
+               for f in d.get("formats") or [])
+
 def get_info(url):
-    out = run_ytdlp(["-j", "--ignore-no-formats-error", url], timeout=90)
-    d = json.loads(out)
+    d, last_err = None, None
+    for clients in CLIENT_SETS:
+        try:
+            out = run_ytdlp(["-j", "--ignore-no-formats-error", url],
+                            timeout=60, clients=clients)
+            cand = json.loads(out)
+        except Exception as e:
+            last_err = e
+            continue
+        if _has_real_formats(cand):
+            d = cand
+            break
+        d = d or cand
+    if d is None:
+        raise last_err or RuntimeError("Info nahi mili.")
     thumbs = d.get("thumbnails") or []
     best_thumb = max(
         thumbs, key=lambda t: (t.get("width") or 0) * (t.get("height") or 0),
@@ -167,7 +192,19 @@ def do_download(url, mode, format_id=None, has_audio=False, lang="en"):
     else:
         raise ValueError("Download type sahi nahi hai.")
     try:
-        run_ytdlp(args, timeout=1800)
+        last_err = None
+        for clients in CLIENT_SETS:
+            try:
+                run_ytdlp(args, timeout=1800, clients=clients)
+                last_err = None
+                break
+            except Exception as e:
+                last_err = e
+                for n in os.listdir(tmp):
+                    try: os.remove(os.path.join(tmp, n))
+                    except OSError: pass
+        if last_err:
+            raise last_err
         files = [Path(tmp) / n for n in os.listdir(tmp)
                  if not n.endswith((".part", ".ytdl"))]
         files = [f for f in files if f.is_file() and f.stat().st_size > 0]
