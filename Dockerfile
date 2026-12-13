@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 # PO-token provider server (same version as the pip plugin below)
-RUN git clone --depth 1 --branch 1.3.2 \
+RUN git clone --depth 1 --branch 2.0.2 \
         https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git /opt/bgutil \
     && cd /opt/bgutil/server && npm ci && npx tsc
 COPY backend/requirements.txt backend/requirements.txt

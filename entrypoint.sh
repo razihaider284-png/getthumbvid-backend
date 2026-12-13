@@ -1,6 +1,4 @@
 #!/bin/sh
-# Start the PO-token provider (YouTube bot-check fix) in the background,
-# then run the backend. If the provider fails, the backend still serves
-# every other platform.
-node /opt/bgutil/server/build/main.js &
+# PO-token provider with restart loop; backend still serves if it fails.
+( cd /opt/bgutil/server && while true; do node build/main.js; echo "pot provider exited, restarting"; sleep 2; done ) &
 exec python3 backend/app.py
