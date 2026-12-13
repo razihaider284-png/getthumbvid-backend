@@ -71,20 +71,23 @@ def validate_url(url):
 
 
 CLIENT_SETS = [
-    "mweb",
-    "tv_downgraded",
-    "web_embedded,android_vr",
-    "web",
-    "ios,android",
+    ("mweb", False),
+    ("mweb", True),
+    ("tv_downgraded", False),
+    ("web_embedded,android_vr", False),
+    ("web", True),
+    ("ios,android", False),
 ]
 
-def run_ytdlp(args, timeout, clients=None):
+def run_ytdlp(args, timeout, clients=None, use_pot=True):
     cmd = [YTDLP, "--no-playlist", "--no-warnings", "--socket-timeout", "20",
            "--force-ipv4", "--js-runtimes", "node"]
     if clients:
         cmd += ["--extractor-args", f"youtube:player_client={clients}"]
-    cmd += ["--extractor-args",
-            "youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416"] + args
+    if use_pot:
+        cmd += ["--extractor-args",
+                "youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416"]
+    cmd += args
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     if proc.returncode != 0:
         err = (proc.stderr or proc.stdout or "").strip().splitlines()
@@ -107,10 +110,10 @@ def _has_real_formats(d):
 
 def get_info(url):
     d, last_err = None, None
-    for clients in CLIENT_SETS:
+    for clients, use_pot in CLIENT_SETS:
         try:
             out = run_ytdlp(["-j", "--ignore-no-formats-error", url],
-                            timeout=60, clients=clients)
+                            timeout=60, clients=clients, use_pot=use_pot)
             cand = json.loads(out)
         except Exception as e:
             last_err = e
@@ -193,9 +196,9 @@ def do_download(url, mode, format_id=None, has_audio=False, lang="en"):
         raise ValueError("Download type sahi nahi hai.")
     try:
         last_err = None
-        for clients in CLIENT_SETS:
+        for clients, use_pot in CLIENT_SETS:
             try:
-                run_ytdlp(args, timeout=1800, clients=clients)
+                run_ytdlp(args, timeout=1800, clients=clients, use_pot=use_pot)
                 last_err = None
                 break
             except Exception as e:
