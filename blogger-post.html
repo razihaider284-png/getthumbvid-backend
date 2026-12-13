@@ -1,0 +1,372 @@
+<style>
+  :root{--bg:#0b0e17;--card:#141a2b;--line:#26304d;--text:#f2f5ff;--muted:#9aa7c7;
+        --accent:#7c5cff;--accent2:#00d4a6;--danger:#ff6b81}
+  *{box-sizing:border-box}
+  .gtv-root{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       background:radial-gradient(900px 500px at 50% -10%,#2a1e5c 0,var(--bg) 60%);
+       color:var(--text);min-height:100vh;border-radius:18px}
+  .wrap{max-width:880px;margin:0 auto;padding:32px 16px 64px}
+  h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:8px 0 10px;text-align:center}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));
+           -webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{text-align:center;color:var(--muted);margin:0 auto 22px;max-width:640px}
+  .platforms{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:22px}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--muted);
+        padding:6px 12px;border-radius:999px;font-size:13px}
+  .chip.on{color:#fff;border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  input[type=url]{flex:1 1 320px;background:#0d1222;border:1px solid var(--line);
+    color:var(--text);border-radius:12px;padding:14px 16px;font-size:16px;outline:none}
+  input[type=url]:focus{border-color:var(--accent)}
+  button{border:0;border-radius:12px;padding:14px 20px;font-size:15px;font-weight:600;
+    cursor:pointer;background:linear-gradient(90deg,var(--accent),#5a3df0);color:#fff}
+  button.alt{background:#1d2745;color:var(--text);border:1px solid var(--line)}
+  button:disabled{opacity:.55;cursor:wait}
+  .detected{min-height:22px;color:var(--accent2);font-size:14px;margin:10px 2px 0}
+  .error{color:var(--danger);margin:12px 2px 0;min-height:20px}
+  .result{display:none;margin-top:20px}
+  .thumb{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+  .title{font-size:20px;font-weight:700;margin:14px 0 4px}
+  .meta{color:var(--muted);font-size:14px;margin-bottom:14px}
+  .formats{display:grid;gap:8px;margin:10px 0 16px}
+  .fmt{display:flex;justify-content:space-between;gap:10px;align-items:center;
+    border:1px solid var(--line);border-radius:12px;padding:11px 14px;cursor:pointer;
+    background:#0d1222;font-size:14px}
+  .fmt.sel{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2)}
+  .fmt .q{font-weight:700}
+  .fmt .d{color:var(--muted);text-align:right}
+  .actions{display:flex;gap:10px;flex-wrap:wrap}
+  select{background:#0d1222;color:var(--text);border:1px solid var(--line);
+    border-radius:12px;padding:13px}
+  .note{color:var(--muted);font-size:13px;text-align:center;margin-top:22px;line-height:1.6}
+  .spin{display:none;text-align:center;color:var(--muted);margin:16px 0}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:6px 2px 26px}
+  .brand{font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .brand span{background:linear-gradient(90deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .free{border:1px solid var(--accent2);color:var(--accent2);border-radius:999px;
+    padding:5px 12px;font-size:12px;font-weight:700}
+  .badge{display:block;width:fit-content;margin:0 auto 14px;border:1px solid var(--line);
+    background:rgba(124,92,255,.12);color:#c9bcff;border-radius:999px;
+    padding:6px 14px;font-size:13px;font-weight:600}
+  .stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0 4px}
+  .stat{background:rgba(20,26,43,.75);border:1px solid var(--line);border-radius:14px;
+    padding:12px 18px;text-align:center;min-width:128px}
+  .stat b{display:block;font-size:20px}
+  .stat i{font-style:normal;color:var(--muted);font-size:12px}
+  section{margin-top:44px}
+  section h2{font-size:26px;text-align:center;margin:0 0 8px;letter-spacing:-.02em}
+  section .lead{text-align:center;color:var(--muted);margin:0 auto 20px;max-width:600px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .card .ico{font-size:26px;margin-bottom:10px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center}
+  .step .n{width:38px;height:38px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+    font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .step h3{margin:0 0 6px;font-size:16px}
+  .step p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;margin-bottom:10px}
+  summary{cursor:pointer;font-weight:700}
+  details p{color:var(--muted);line-height:1.6;margin:10px 0 0;font-size:14px}
+  footer{margin-top:48px;border-top:1px solid var(--line);padding-top:20px;
+    text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
+  @media(max-width:560px){.stat{min-width:104px;padding:10px 12px}}
+</style>
+<div class="gtv-root">
+<div class="wrap">
+  <nav>
+    <div class="brand">Get<span>ThumbVid</span></div>
+    <div class="free">100% FREE · NO SIGNUP</div>
+  </nav>
+  <span class="badge">⬇ Thumbnail Downloader + Video Downloader — one tool</span>
+  <h1>Download Video &amp; Thumbnail in <span class="grad">Best Original Quality</span></h1>
+  <p class="sub">Paste a public link. No 4K cap, no recompression, no tokens —
+     the exact resolution, codec and file size are shown before you download.
+     The highest-resolution thumbnail is always included.</p>
+
+  <div class="stats">
+    <div class="stat"><b>1,700+</b><i>supported sites</i></div>
+    <div class="stat"><b>8K</b><i>if the source has it</i></div>
+    <div class="stat"><b>320kbps</b><i>MP3 audio</i></div>
+    <div class="stat"><b>$0</b><i>no tokens, ever</i></div>
+  </div>
+  <div style="height:22px"></div>
+
+  <div class="platforms" id="platforms"></div>
+
+  <div class="box">
+    <div class="row">
+      <input type="url" id="url" placeholder="Paste video link here…" autocomplete="off">
+      <button id="go">Get Video</button>
+    </div>
+    <div class="detected" id="detected"></div>
+    <div class="error" id="error"></div>
+    <div class="spin" id="spin">Checking link, thumbnail and all qualities…</div>
+
+    <div class="result" id="result">
+      <img class="thumb" id="thumb" alt="Video thumbnail">
+      <div class="title" id="title"></div>
+      <div class="meta" id="meta"></div>
+      <div class="formats" id="formats"></div>
+      <div class="actions">
+        <button id="dlVideo">⬇ Download Video</button>
+        <button class="alt" id="dlMp3">⬇ MP3 320kbps</button>
+        <button class="alt" id="dlThumb">⬇ Thumbnail (highest res)</button>
+        <select id="subLang" style="display:none"></select>
+        <button class="alt" id="dlSubs" style="display:none">⬇ Subtitles</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">Only download videos you own or have permission to save.
+     Private and login-restricted videos cannot be downloaded.</p>
+
+  <section>
+    <h2>Why GetThumbVid?</h2>
+    <p class="lead">Other tools cap quality at 4K, charge tokens per minute and
+       delete your file in 2 days. This one does none of that.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">🎬</div><h3>Best original quality</h3>
+        <p>No 4K cap and no recompression. If the source is 8K, you get 8K —
+           with the exact resolution, codec and file size shown first.</p></div>
+      <div class="card"><div class="ico">🖼️</div><h3>Thumbnail, always</h3>
+        <p>Every link shows the thumbnail first, with a separate
+           highest-resolution download. Perfect for creators.</p></div>
+      <div class="card"><div class="ico">🌐</div><h3>All platforms, auto-detected</h3>
+        <p>YouTube, TikTok, Instagram, Facebook, X, Vimeo, Reddit, Twitch and
+           1,700+ more sites. Paste the link — the platform is recognised instantly.</p></div>
+      <div class="card"><div class="ico">🎵</div><h3>MP3 320kbps</h3>
+        <p>Extract audio in full 320kbps quality, with the thumbnail embedded
+           as cover art.</p></div>
+      <div class="card"><div class="ico">💬</div><h3>Subtitles included</h3>
+        <p>Download subtitles in any available language as a clean SRT file.</p></div>
+      <div class="card"><div class="ico">🆓</div><h3>Free, no signup</h3>
+        <p>No account, no tokens, no per-minute charges. Paste, pick quality, download.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>How it works</h2>
+    <p class="lead">Three steps, under a minute.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Paste the link</h3>
+        <p>Copy a public video link from any supported platform and paste it above.</p></div>
+      <div class="step"><div class="n">2</div><h3>Pick your quality</h3>
+        <p>See the thumbnail, every resolution, codec and exact file size.</p></div>
+      <div class="step"><div class="n">3</div><h3>Download</h3>
+        <p>Save the video, MP3, thumbnail or subtitles — straight to your device.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Frequently asked questions</h2>
+    <p class="lead">Quick answers before you download.</p>
+    <details><summary>Is GetThumbVid really free?</summary>
+      <p>Yes. No signup, no tokens and no per-minute charges. Other tools charge
+         for every minute — here the download is simply free.</p></details>
+    <details><summary>What quality will I get?</summary>
+      <p>The best quality the source offers, with no artificial cap. A 4K or 8K
+         upload downloads in 4K or 8K; a 720p upload stays 720p, because quality
+         cannot be created beyond the original.</p></details>
+    <details><summary>Can I download only the thumbnail?</summary>
+      <p>Yes — that is the point of GetThumbVid. Paste the link, preview the
+         thumbnail, and download it separately in the highest available resolution.</p></details>
+    <details><summary>Which platforms are supported?</summary>
+      <p>YouTube, TikTok, Instagram, Facebook, X (Twitter), Vimeo, Dailymotion,
+         Reddit, Twitch, SoundCloud, Pinterest, Rumble, Bilibili and 1,700+ more sites.</p></details>
+    <details><summary>Why did my link not work?</summary>
+      <p>Private, login-restricted and age-restricted videos cannot be downloaded.
+         Only public links work, and only for videos you own or have permission to save.</p></details>
+  </section>
+
+  <footer>
+    <div class="brand">Get<span>ThumbVid</span></div>
+    Thumbnail Downloader — Video + Thumbnail in Best Quality<br>
+    Download only content you own or have permission to save.
+  </footer>
+</div>
+
+<script>
+/* Blogger setup: paste your backend server address here, e.g.
+   const API_BASE = "https://api.yourdomain.com";
+   Leave empty when this page is served by the backend itself. */
+const API_BASE = "https://getthumbvid.onrender.com";
+
+/* Free backend sleeps when idle; a browser visit wakes it (a fetch does not).
+   Load /health in a hidden frame as soon as the page opens so the server is
+   awake by the time the visitor pastes a link. */
+if (API_BASE) {
+  const wake = document.createElement("iframe");
+  wake.style.display = "none";
+  wake.src = API_BASE + "/health";
+  document.body.appendChild(wake);
+}
+
+const PLATFORMS = [
+  ["YouTube", /(^|\.)(youtube\.com|youtu\.be)$/],
+  ["TikTok", /(^|\.)tiktok\.com$/],
+  ["Instagram", /(^|\.)instagram\.com$/],
+  ["Facebook", /(^|\.)(facebook\.com|fb\.watch)$/],
+  ["X", /(^|\.)(x\.com|twitter\.com)$/],
+  ["Vimeo", /(^|\.)vimeo\.com$/],
+  ["Reddit", /(^|\.)reddit\.com$/],
+  ["Twitch", /(^|\.)twitch\.tv$/],
+  ["SoundCloud", /(^|\.)soundcloud\.com$/],
+  ["Pinterest", /(^|\.)pinterest\.[a-z.]+$/],
+  ["Dailymotion", /(^|\.)dailymotion\.com$/],
+  ["Rumble", /(^|\.)rumble\.com$/],
+];
+const $ = id => document.getElementById(id);
+const chips = {};
+for (const [name] of PLATFORMS) {
+  const c = document.createElement("span");
+  c.className = "chip"; c.textContent = name;
+  $("platforms").appendChild(c); chips[name] = c;
+}
+const more = document.createElement("span");
+more.className = "chip"; more.textContent = "+ 1,700 more sites";
+$("platforms").appendChild(more);
+
+let info = null, selected = null;
+
+function detect(url) {
+  let host = "";
+  try { host = new URL(url).hostname.toLowerCase(); } catch { return null; }
+  for (const [name, re] of PLATFORMS) if (re.test(host)) return name;
+  return host ? "Web" : null;
+}
+$("url").addEventListener("input", () => {
+  const p = detect($("url").value.trim());
+  for (const [name] of PLATFORMS)
+    chips[name].classList.toggle("on", name === p);
+  $("detected").textContent = p ? "Platform detected: " + p : "";
+});
+
+function fmtSize(b) {
+  if (!b) return "size n/a";
+  const u = ["B","KB","MB","GB"]; let i = 0;
+  while (b >= 1024 && i < 3) { b /= 1024; i++; }
+  return b.toFixed(b >= 100 ? 0 : 1) + " " + u[i];
+}
+function fmtDur(s) {
+  if (!s) return "";
+  s = Math.round(s);
+  const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return (h ? h + ":" : "") + String(m).padStart(h?2:1,"0") + ":" + String(x).padStart(2,"0");
+}
+function showError(msg) { $("error").textContent = msg || ""; }
+
+async function api(path, body) {
+  /* While the free backend wakes up it answers 502/503; retry the info
+     request for up to ~90 seconds instead of failing immediately. */
+  for (let attempt = 0; ; attempt++) {
+    let r;
+    try {
+      r = await fetch(API_BASE + path, {
+        method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body),
+      });
+    } catch (e) {
+      if (path === "/api/info" && attempt < 6) {
+        showError("Server jag raha hai, thoda wait karo…");
+        await new Promise(res => setTimeout(res, 15000));
+        continue;
+      }
+      throw e;
+    }
+    if ((r.status === 502 || r.status === 503) && path === "/api/info" && attempt < 6) {
+      showError("Server jag raha hai, thoda wait karo…");
+      await new Promise(res => setTimeout(res, 15000));
+      continue;
+    }
+    if (!r.ok) {
+      let msg = "Server error (" + r.status + ")";
+      try { msg = (await r.json()).error || msg; } catch {}
+      throw new Error(msg);
+    }
+    showError("");
+    return r;
+  }
+}
+
+$("go").onclick = async () => {
+  const url = $("url").value.trim();
+  showError(""); $("result").style.display = "none";
+  if (!url) return showError("Pehle video ka link paste karo.");
+  $("go").disabled = true; $("spin").style.display = "block";
+  try {
+    info = await (await api("/api/info", {url})).json();
+    $("thumb").src = info.thumbnail;
+    $("title").textContent = info.title;
+    const ts = info.thumbnail_size?.[0]
+      ? " · Thumbnail " + info.thumbnail_size[0] + "×" + info.thumbnail_size[1] : "";
+    $("meta").textContent =
+      [info.platform, info.uploader, fmtDur(info.duration)].filter(Boolean).join(" · ") + ts;
+    const box = $("formats"); box.innerHTML = ""; selected = null;
+    for (const f of info.video_formats) {
+      const el = document.createElement("div");
+      el.className = "fmt";
+      const q = (f.height ? f.height + "p" : f.ext) + (f.fps > 30 ? " " + Math.round(f.fps) + "fps" : "");
+      el.innerHTML = `<span class="q">${q}</span>
+        <span class="d">${f.ext} · ${f.vcodec}${f.has_audio ? " + audio" : " · audio merged"} · ${fmtSize(f.filesize)}</span>`;
+      el.onclick = () => {
+        box.querySelectorAll(".fmt").forEach(x => x.classList.remove("sel"));
+        el.classList.add("sel"); selected = f;
+      };
+      box.appendChild(el);
+    }
+    if (box.firstChild) box.firstChild.click();
+    const sel = $("subLang"); sel.innerHTML = "";
+    for (const l of info.subtitles) {
+      const o = document.createElement("option"); o.value = o.textContent = l;
+      sel.appendChild(o);
+    }
+    sel.style.display = $("dlSubs").style.display = info.subtitles.length ? "" : "none";
+    $("result").style.display = "block";
+  } catch (e) {
+    // Thumbnail must never miss: YouTube thumbnail works even if backend is down.
+    const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+    if (m) {
+      $("thumb").src = "https://i.ytimg.com/vi/" + m[1] + "/maxresdefault.jpg";
+      $("title").textContent = "YouTube video";
+      $("meta").textContent = "Backend connect nahi hua — abhi sirf thumbnail dikh raha hai.";
+      $("formats").innerHTML = "";
+      $("result").style.display = "block";
+    }
+    showError(e.message === "Failed to fetch"
+      ? "Backend server connect nahi hua. API_BASE check karo." : e.message);
+  } finally {
+    $("go").disabled = false; $("spin").style.display = "none";
+  }
+};
+
+async function download(mode, extra = {}) {
+  const url = $("url").value.trim();
+  showError("");
+  const btns = document.querySelectorAll(".actions button");
+  btns.forEach(b => b.disabled = true);
+  try {
+    const r = await api("/api/download", {url, mode, ...extra});
+    const blob = await r.blob();
+    const cd = r.headers.get("Content-Disposition") || "";
+    const name = decodeURIComponent((cd.match(/filename\*=UTF-8''([^;]+)/) || [])[1] || "download");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { showError(e.message); }
+  finally { btns.forEach(b => b.disabled = false); }
+}
+$("dlVideo").onclick = () => selected
+  ? download("format", {format_id: selected.id, has_audio: selected.has_audio})
+  : download("best");
+$("dlMp3").onclick = () => download("mp3");
+$("dlThumb").onclick = () => download("thumbnail");
+$("dlSubs").onclick = () => download("subtitles", {lang: $("subLang").value});
+$("url").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
+</script>
+</div>
