@@ -71,7 +71,8 @@ def validate_url(url):
 
 
 def run_ytdlp(args, timeout):
-    cmd = [YTDLP, "--no-playlist", "--no-warnings", "--socket-timeout", "20"] + args
+    cmd = [YTDLP, "--no-playlist", "--no-warnings", "--socket-timeout", "20",
+           "--extractor-args", "youtube:player_client=android,ios,tv,web_safari"] + args
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     if proc.returncode != 0:
         err = (proc.stderr or proc.stdout or "").strip().splitlines()
@@ -199,7 +200,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        if self.path in ("/", "/index.html"):
+        if self.path in ("/", "/index.html") and FRONTEND.exists():
             body = FRONTEND.read_bytes()
             self.send_response(200)
             self._cors()
@@ -207,7 +208,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
-        elif self.path == "/health":
+        elif self.path in ("/", "/index.html", "/health"):
             self._json(200, {"ok": True})
         else:
             self._json(404, {"error": "Not found"})
