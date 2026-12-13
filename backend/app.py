@@ -250,7 +250,14 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
         elif self.path in ("/", "/index.html", "/health"):
-            self._json(200, {"ok": True})
+            pot = False
+            try:
+                import urllib.request
+                with urllib.request.urlopen("http://127.0.0.1:4416/ping", timeout=3) as r:
+                    pot = r.status == 200
+            except Exception:
+                pass
+            self._json(200, {"ok": True, "pot_provider": pot})
         else:
             self._json(404, {"error": "Not found"})
 
