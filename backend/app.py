@@ -24,6 +24,12 @@ FRONTEND = ROOT / "blogger" / "blogger-tool.html"
 PORT = int(os.environ.get("PORT", "8080"))
 MAX_MB = int(os.environ.get("MAX_MB", "2048"))
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")
+COOKIES_FILE = None
+if os.environ.get("COOKIES_B64"):
+    import base64
+    COOKIES_FILE = "/tmp/cookies.txt"
+    with open(COOKIES_FILE, "wb") as fh:
+        fh.write(base64.b64decode(os.environ["COOKIES_B64"]))
 YTDLP = (
     os.environ.get("YTDLP")
     or shutil.which("yt-dlp")
@@ -84,6 +90,8 @@ def run_ytdlp(args, timeout, clients=None, use_pot=True):
            "--force-ipv4", "--js-runtimes", "node"]
     if clients:
         cmd += ["--extractor-args", f"youtube:player_client={clients}"]
+    if COOKIES_FILE:
+        cmd += ["--cookies", COOKIES_FILE]
     if use_pot:
         cmd += ["--extractor-args",
                 "youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416"]
