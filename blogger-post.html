@@ -185,11 +185,26 @@ function detect(url) {
   for (const [name, re] of PLATFORMS) if (re.test(host)) return name;
   return host ? "Web" : null;
 }
+function ytId(url) {
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{6,})/);
+  return m ? m[1] : null;
+}
 $("url").addEventListener("input", () => {
-  const p = detect($("url").value.trim());
+  const url = $("url").value.trim();
+  const p = detect(url);
   for (const [name] of PLATFORMS)
     chips[name].classList.toggle("on", name === p);
   $("detected").textContent = p ? "Platform detected: " + p : "";
+  /* Instant thumbnail: YouTube thumbnail loads straight from YouTube the
+     moment the link is pasted — no waiting for the backend to wake up. */
+  const id = ytId(url);
+  if (id) {
+    $("thumb").src = "https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg";
+    $("thumb").onerror = () => { $("thumb").src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; };
+    $("title").textContent = "YouTube video";
+    $("meta").textContent = "Thumbnail ready — Get Video dabao qualities ke liye.";
+    $("result").style.display = "block";
+  }
 });
 
 function fmtSize(b) {
@@ -241,7 +256,7 @@ async function api(path, body) {
 
 $("go").onclick = async () => {
   const url = $("url").value.trim();
-  showError(""); $("result").style.display = "none";
+  showError(""); if (!ytId(url)) $("result").style.display = "none";
   if (!url) return showError("Pehle video ka link paste karo.");
   $("go").disabled = true; $("spin").style.display = "block";
   try {
@@ -310,7 +325,22 @@ $("dlVideo").onclick = () => selected
   ? download("format", {format_id: selected.id, has_audio: selected.has_audio})
   : download("best");
 $("dlMp3").onclick = () => download("mp3");
-$("dlThumb").onclick = () => download("thumbnail");
+$("dlThumb").onclick = async () => {
+  const id = ytId($("url").value.trim());
+  if (id) {
+    try {
+      const r = await fetch("https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg");
+      if (r.ok) {
+        const blob = await r.blob();
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "thumbnail-" + id + ".jpg"; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        return;
+      }
+    } catch {}
+  }
+  download("thumbnail");
+};
 $("dlSubs").onclick = () => download("subtitles", {lang: $("subLang").value});
 $("url").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
 </script>
