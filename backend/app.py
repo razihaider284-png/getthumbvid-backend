@@ -72,7 +72,11 @@ def validate_url(url):
 
 def run_ytdlp(args, timeout):
     cmd = [YTDLP, "--no-playlist", "--no-warnings", "--socket-timeout", "20",
-           "--extractor-args", "youtube:player_client=android,ios,tv,web_safari"] + args
+           "--force-ipv4", "--js-runtimes", "node",
+           "--extractor-args",
+           "youtube:player_client=tv_downgraded,web_embedded,android_vr,mweb,web",
+           "--extractor-args",
+           "youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416"] + args
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
     if proc.returncode != 0:
         err = (proc.stderr or proc.stdout or "").strip().splitlines()
