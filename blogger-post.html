@@ -76,6 +76,30 @@
   footer{margin-top:48px;border-top:1px solid var(--line);padding-top:20px;
     text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
   @media(max-width:560px){.stat{min-width:104px;padding:10px 12px}}
+
+  /* Mobile + PC responsive */
+  .gtv-root{width:100%;overflow-x:hidden}
+  .wrap{width:100%}
+  img{max-width:100%}
+  @media(max-width:640px){
+    .wrap{padding:24px 12px 48px}
+    h1{font-size:30px}
+    .sub{font-size:14px;padding:0 4px}
+    .chip{font-size:12px;padding:5px 10px}
+    .box{padding:14px;border-radius:16px}
+    .row{flex-direction:column}
+    input[type=url]{flex:none;width:100%;font-size:16px;padding:13px 14px}
+    .row button{width:100%;padding:14px}
+    .actions{flex-direction:column}
+    .actions button,.actions select{width:100%}
+    .fmt{flex-direction:column;align-items:flex-start;gap:2px}
+    .fmt .d{text-align:left}
+    .title{font-size:17px}
+  }
+  @media(min-width:641px){
+    .wrap{max-width:920px}
+    .box{padding:22px}
+  }
 </style>
 <div class="gtv-root">
 <div class="wrap">
